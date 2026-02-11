@@ -1,34 +1,39 @@
 "use client";
 
 import React from "react";
-import { useState } from "react";
-import { Check, CalculatorIcon, Delete } from "lucide-react";
+import { useState, useCallback } from "react";
+import { Check, Delete } from "lucide-react";
 
 type Operation = "+" | "-" | "\u00D7" | "\u00F7" | null;
 
 const examples = [
-  {
-    title: "New Release Movie",
-    original: 5.99,
-  },
-  {
-    title: "Latest TV Episode",
-    original: 3.99,
-  },
-  {
-    title: "Premium 4K Movie",
-    original: 19.99,
-  },
+  { title: "New Release Movie", original: 5.99 },
+  { title: "Latest TV Episode", original: 3.99 },
+  { title: "Premium 4K Movie", original: 19.99 },
 ];
 
-const CalcIcon = CalculatorIcon; // Declare the variable before using it
+const MIN_PRICE = 0;
+const MAX_PRICE = 50;
+const STEP = 0.5;
 
 export function SavingsSection() {
-  const [customPrice, setCustomPrice] = useState("");
+  const [price, setPrice] = useState(14.99);
   const [calcOpen, setCalcOpen] = useState(false);
 
-  const customValue = Number.parseFloat(customPrice);
-  const hasCustom = !Number.isNaN(customValue) && customValue > 0;
+  const handleSlider = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
+    setPrice(Number.parseFloat(e.target.value));
+  }, []);
+
+  const handleInput = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
+    const val = Number.parseFloat(e.target.value);
+    if (!Number.isNaN(val) && val >= 0) {
+      setPrice(val);
+    } else if (e.target.value === "") {
+      setPrice(0);
+    }
+  }, []);
+
+  const sliderPercent = ((price - MIN_PRICE) / (MAX_PRICE - MIN_PRICE)) * 100;
 
   return (
     <section id="savings" className="px-6 py-24">
@@ -38,67 +43,85 @@ export function SavingsSection() {
             Your Savings
           </h2>
           <p className="mx-auto mt-4 max-w-xl text-muted-foreground">
-            See how much you save on every rental. Enter a custom price or check our examples below.
+            Drag the slider or type a price to see how much you save on every rental.
           </p>
         </div>
 
-        {/* Custom price input + calculator toggle */}
-        <div className="mx-auto mb-12 max-w-md">
-          <label htmlFor="custom-price" className="mb-2 block text-sm font-medium text-muted-foreground">
-            Enter any rental price to see your savings
-          </label>
-          <div className="flex gap-3">
-            <div className="relative flex-1">
-              <span className="absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground font-semibold">$</span>
-              <input
-                id="custom-price"
-                type="number"
-                min="0"
-                step="0.01"
-                placeholder="e.g. 14.99"
-                value={customPrice}
-                onChange={(e) => setCustomPrice(e.target.value)}
-                className="w-full rounded-xl border border-border bg-secondary py-3 pl-8 pr-4 text-foreground placeholder:text-muted-foreground/50 focus:outline-none focus:ring-2 focus:ring-primary/50"
-              />
+        {/* Price slider + input area */}
+        <div className="mx-auto mb-12 max-w-lg">
+          <div className="rounded-2xl border border-primary/20 bg-card p-6 glow-gold">
+            {/* Price display */}
+            <div className="mb-6 flex items-center justify-between">
+              <label htmlFor="price-input" className="text-sm font-medium text-muted-foreground">
+                Rental Price
+              </label>
+              <div className="relative">
+                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground font-semibold">$</span>
+                <input
+                  id="price-input"
+                  type="number"
+                  min={MIN_PRICE}
+                  max={MAX_PRICE}
+                  step={STEP}
+                  value={price === 0 ? "" : price}
+                  onChange={handleInput}
+                  className="w-28 rounded-xl border border-border bg-secondary py-2 pl-7 pr-3 text-right font-heading text-lg font-bold text-foreground focus:outline-none focus:ring-2 focus:ring-primary/50"
+                />
+              </div>
             </div>
+
+            {/* Slider */}
+            <div className="mb-2">
+              <input
+                type="range"
+                min={MIN_PRICE}
+                max={MAX_PRICE}
+                step={STEP}
+                value={price}
+                onChange={handleSlider}
+                className="slider-gold w-full"
+                aria-label="Rental price slider"
+              />
+              <div className="flex items-center justify-between mt-1">
+                <span className="text-xs text-muted-foreground">${MIN_PRICE}</span>
+                <span className="text-xs text-muted-foreground">${MAX_PRICE}</span>
+              </div>
+            </div>
+
+            {/* Savings bars */}
+            {price > 0 && (
+              <div className="mt-6">
+                <SavingsBar label="At 70%" percent={70} original={price} />
+                <SavingsBar label="At 80%" percent={80} original={price} />
+                <div className="mt-4 flex items-center gap-2">
+                  <Check className="h-4 w-4 text-primary" />
+                  <span className="text-sm text-muted-foreground">
+                    You save ${(price * 0.3).toFixed(2)} &ndash; ${(price * 0.2).toFixed(2)} per rental
+                  </span>
+                </div>
+              </div>
+            )}
+
+            {/* Calculator toggle */}
             <button
               type="button"
               onClick={() => setCalcOpen((prev) => !prev)}
-              className={`flex items-center gap-2 rounded-xl border px-4 py-3 text-sm font-semibold transition-all active:scale-95 ${
+              className={`mt-4 flex w-full items-center justify-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-semibold transition-all active:scale-95 ${
                 calcOpen
-                  ? "border-primary bg-primary/15 text-primary glow-gold-strong"
+                  ? "border-primary bg-primary/15 text-primary"
                   : "border-border bg-secondary text-muted-foreground hover:border-primary/30 hover:text-primary"
               }`}
-              aria-label="Toggle calculator"
             >
-              <CalcIcon className="h-5 w-5" />
-              <span className="hidden sm:inline">Calculator</span>
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect width="16" height="20" x="4" y="2" rx="2"/><line x1="8" x2="16" y1="6" y2="6"/><line x1="16" x2="16" y1="14" y2="18"/><path d="M16 10h.01"/><path d="M12 10h.01"/><path d="M8 10h.01"/><path d="M12 14h.01"/><path d="M8 14h.01"/><path d="M12 18h.01"/><path d="M8 18h.01"/></svg>
+              {calcOpen ? "Hide Calculator" : "Open Calculator"}
             </button>
           </div>
-
-          {/* Custom price savings bars */}
-          {hasCustom && (
-            <div className="mt-6 rounded-2xl border border-primary/20 bg-card p-6 glow-gold">
-              <h3 className="mb-1 font-heading text-lg font-semibold text-foreground">
-                ${customValue.toFixed(2)} Rental
-              </h3>
-              <p className="mb-4 text-sm text-muted-foreground">Here is what you would pay with us</p>
-              <SavingsBar label="At 70%" percent={70} original={customValue} />
-              <SavingsBar label="At 80%" percent={80} original={customValue} />
-              <div className="mt-4 flex items-center gap-2">
-                <Check className="h-4 w-4 text-primary" />
-                <span className="text-sm text-muted-foreground">
-                  You save ${(customValue - customValue * 0.7).toFixed(2)} &ndash; ${(customValue - customValue * 0.8).toFixed(2)} per rental
-                </span>
-              </div>
-            </div>
-          )}
         </div>
 
         {/* Inline calculator */}
         {calcOpen && (
           <div className="mx-auto mb-12 flex justify-center">
-            <InlineCalculator onResult={(val) => setCustomPrice(val)} />
+            <InlineCalculator onResult={(val) => setPrice(Number.parseFloat(val))} />
           </div>
         )}
 
@@ -107,22 +130,19 @@ export function SavingsSection() {
           {examples.map((item) => (
             <div
               key={item.title}
-              className="rounded-2xl border border-border bg-card p-6 transition-all hover:border-primary/30 hover:glow-gold"
+              className="rounded-2xl border border-border bg-card p-6 transition-all hover:border-primary/30"
             >
               <h3 className="mb-4 font-heading text-lg font-semibold text-foreground">
                 {item.title}
               </h3>
-
               <div className="mb-4">
                 <span className="text-sm text-muted-foreground">Original Price</span>
                 <p className="text-2xl font-bold text-foreground line-through decoration-destructive">
                   ${item.original.toFixed(2)}
                 </p>
               </div>
-
               <SavingsBar label="At 70%" percent={70} original={item.original} />
               <SavingsBar label="At 80%" percent={80} original={item.original} />
-
               <div className="mt-4 flex items-center gap-2">
                 <Check className="h-4 w-4 text-primary" />
                 <span className="text-sm text-muted-foreground">You save up to 30%</span>
@@ -135,40 +155,26 @@ export function SavingsSection() {
   );
 }
 
-/* ── Savings Bar ── */
-
-function SavingsBar({
-  label,
-  percent,
-  original,
-}: {
-  label: string;
-  percent: number;
-  original: number;
-}) {
+/* -- Savings Bar -- */
+function SavingsBar({ label, percent, original }: { label: string; percent: number; original: number }) {
   const discounted = original * (percent / 100);
-  const widthPercent = percent; // bar fills to that %
-
   return (
     <div className="mb-3">
       <div className="mb-1 flex items-center justify-between">
         <span className="text-sm font-medium text-primary">{label}</span>
-        <span className="font-heading text-lg font-bold text-primary">
-          ${discounted.toFixed(2)}
-        </span>
+        <span className="font-heading text-lg font-bold text-primary">${discounted.toFixed(2)}</span>
       </div>
       <div className="h-3 w-full overflow-hidden rounded-full bg-secondary">
         <div
           className="h-full rounded-full bg-gradient-gold transition-all duration-700"
-          style={{ width: `${widthPercent}%` }}
+          style={{ width: `${percent}%` }}
         />
       </div>
     </div>
   );
 }
 
-/* ── Inline Calculator ── */
-
+/* -- Inline Calculator -- */
 function InlineCalculator({ onResult }: { onResult: (val: string) => void }) {
   const [display, setDisplay] = useState("0");
   const [previousValue, setPreviousValue] = useState<number | null>(null);
@@ -176,23 +182,13 @@ function InlineCalculator({ onResult }: { onResult: (val: string) => void }) {
   const [resetNext, setResetNext] = useState(false);
 
   function handleNumber(num: string) {
-    if (resetNext) {
-      setDisplay(num);
-      setResetNext(false);
-    } else {
-      setDisplay((prev) => (prev === "0" ? num : prev + num));
-    }
+    if (resetNext) { setDisplay(num); setResetNext(false); }
+    else { setDisplay((prev) => (prev === "0" ? num : prev + num)); }
   }
 
   function handleDecimal() {
-    if (resetNext) {
-      setDisplay("0.");
-      setResetNext(false);
-      return;
-    }
-    if (!display.includes(".")) {
-      setDisplay((prev) => prev + ".");
-    }
+    if (resetNext) { setDisplay("0."); setResetNext(false); return; }
+    if (!display.includes(".")) setDisplay((prev) => prev + ".");
   }
 
   function handleOp(op: Operation) {
@@ -201,9 +197,7 @@ function InlineCalculator({ onResult }: { onResult: (val: string) => void }) {
       const result = calculate(previousValue, current, operation);
       setDisplay(formatResult(result));
       setPreviousValue(result);
-    } else {
-      setPreviousValue(current);
-    }
+    } else { setPreviousValue(current); }
     setOperation(op);
     setResetNext(true);
   }
@@ -212,88 +206,52 @@ function InlineCalculator({ onResult }: { onResult: (val: string) => void }) {
     if (previousValue === null || !operation) return;
     const current = Number.parseFloat(display);
     const result = calculate(previousValue, current, operation);
-    const formatted = formatResult(result);
-    setDisplay(formatted);
+    setDisplay(formatResult(result));
     setPreviousValue(null);
     setOperation(null);
     setResetNext(true);
   }
 
-  function handleClear() {
-    setDisplay("0");
-    setPreviousValue(null);
-    setOperation(null);
-    setResetNext(false);
-  }
-
-  function handleBackspace() {
-    if (resetNext) return;
-    setDisplay((prev) => (prev.length > 1 ? prev.slice(0, -1) : "0"));
-  }
-
-  function handlePercent() {
-    const current = Number.parseFloat(display);
-    setDisplay(formatResult(current / 100));
-    setResetNext(true);
-  }
-
-  function handleToggleSign() {
-    const current = Number.parseFloat(display);
-    setDisplay(formatResult(-current));
-  }
+  function handleClear() { setDisplay("0"); setPreviousValue(null); setOperation(null); setResetNext(false); }
+  function handleBackspace() { if (resetNext) return; setDisplay((prev) => (prev.length > 1 ? prev.slice(0, -1) : "0")); }
+  function handlePercent() { setDisplay(formatResult(Number.parseFloat(display) / 100)); setResetNext(true); }
+  function handleToggleSign() { setDisplay(formatResult(-Number.parseFloat(display))); }
 
   function handleUseResult() {
     const val = Number.parseFloat(display);
-    if (!Number.isNaN(val) && val > 0) {
-      onResult(val.toFixed(2));
-    }
+    if (!Number.isNaN(val) && val > 0) onResult(val.toFixed(2));
   }
 
   return (
     <div className="w-full max-w-sm rounded-3xl border border-border bg-card p-6 glow-gold">
-      {/* Display */}
       <div className="mb-4 rounded-2xl bg-background p-5">
         {previousValue !== null && operation && (
           <div className="mb-1 text-right text-sm text-muted-foreground">
             {formatResult(previousValue)} {operation}
           </div>
         )}
-        <div className="overflow-x-auto whitespace-nowrap text-right font-heading text-4xl font-bold text-foreground">
-          {display}
-        </div>
+        <div className="overflow-x-auto whitespace-nowrap text-right font-heading text-4xl font-bold text-foreground">{display}</div>
       </div>
-
-      {/* Use result button */}
-      <button
-        type="button"
-        onClick={handleUseResult}
-        className="mb-4 w-full rounded-xl bg-gradient-gold py-2.5 text-sm font-semibold text-primary-foreground transition-all hover:opacity-90 active:scale-[0.98]"
-      >
+      <button type="button" onClick={handleUseResult} className="mb-4 w-full rounded-xl bg-gradient-gold py-2.5 text-sm font-semibold text-primary-foreground transition-all hover:opacity-90 active:scale-[0.98]">
         Use as Rental Price
       </button>
-
-      {/* Button grid */}
       <div className="grid grid-cols-4 gap-2.5">
         <CBtn onClick={handleClear} v="secondary">AC</CBtn>
         <CBtn onClick={handleToggleSign} v="secondary">+/-</CBtn>
         <CBtn onClick={handlePercent} v="secondary">%</CBtn>
         <CBtn onClick={() => handleOp("\u00F7")} v="operation" active={operation === "\u00F7" && resetNext}>{"\u00F7"}</CBtn>
-
         <CBtn onClick={() => handleNumber("7")}>7</CBtn>
         <CBtn onClick={() => handleNumber("8")}>8</CBtn>
         <CBtn onClick={() => handleNumber("9")}>9</CBtn>
         <CBtn onClick={() => handleOp("\u00D7")} v="operation" active={operation === "\u00D7" && resetNext}>{"\u00D7"}</CBtn>
-
         <CBtn onClick={() => handleNumber("4")}>4</CBtn>
         <CBtn onClick={() => handleNumber("5")}>5</CBtn>
         <CBtn onClick={() => handleNumber("6")}>6</CBtn>
         <CBtn onClick={() => handleOp("-")} v="operation" active={operation === "-" && resetNext}>-</CBtn>
-
         <CBtn onClick={() => handleNumber("1")}>1</CBtn>
         <CBtn onClick={() => handleNumber("2")}>2</CBtn>
         <CBtn onClick={() => handleNumber("3")}>3</CBtn>
         <CBtn onClick={() => handleOp("+")} v="operation" active={operation === "+" && resetNext}>+</CBtn>
-
         <CBtn onClick={() => handleNumber("0")}>0</CBtn>
         <CBtn onClick={handleDecimal}>.</CBtn>
         <CBtn onClick={handleBackspace} v="secondary"><Delete className="mx-auto h-4 w-4" /></CBtn>
@@ -303,46 +261,19 @@ function InlineCalculator({ onResult }: { onResult: (val: string) => void }) {
   );
 }
 
-/* ── Calculator Button ── */
-
-function CBtn({
-  children,
-  onClick,
-  v = "number",
-  active = false,
-}: {
-  children: React.ReactNode;
-  onClick: () => void;
-  v?: "number" | "secondary" | "operation" | "equals";
-  active?: boolean;
-}) {
+function CBtn({ children, onClick, v = "number", active = false }: { children: React.ReactNode; onClick: () => void; v?: "number" | "secondary" | "operation" | "equals"; active?: boolean }) {
   const base = "flex h-12 items-center justify-center rounded-xl text-base font-semibold transition-all active:scale-95";
   const styles = {
     number: "bg-secondary text-foreground hover:bg-secondary/80",
     secondary: "bg-muted text-muted-foreground hover:bg-muted/80",
-    operation: active
-      ? "bg-primary text-primary-foreground glow-gold-strong"
-      : "bg-primary/15 text-primary hover:bg-primary/25",
-    equals: "bg-gradient-gold text-primary-foreground hover:opacity-90 glow-gold-strong",
+    operation: active ? "bg-primary text-primary-foreground" : "bg-primary/15 text-primary hover:bg-primary/25",
+    equals: "bg-gradient-gold text-primary-foreground hover:opacity-90",
   };
-
-  return (
-    <button type="button" onClick={onClick} className={`${base} ${styles[v]}`}>
-      {children}
-    </button>
-  );
+  return <button type="button" onClick={onClick} className={`${base} ${styles[v]}`}>{children}</button>;
 }
 
-/* ── Helpers ── */
-
 function calculate(a: number, b: number, op: Operation): number {
-  switch (op) {
-    case "+": return a + b;
-    case "-": return a - b;
-    case "\u00D7": return a * b;
-    case "\u00F7": return b !== 0 ? a / b : 0;
-    default: return b;
-  }
+  switch (op) { case "+": return a + b; case "-": return a - b; case "\u00D7": return a * b; case "\u00F7": return b !== 0 ? a / b : 0; default: return b; }
 }
 
 function formatResult(num: number): string {

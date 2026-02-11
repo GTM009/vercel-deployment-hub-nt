@@ -26,6 +26,12 @@ export function Navbar() {
             Savings
           </a>
           <a
+            href="#availability"
+            className="text-sm text-muted-foreground transition-colors hover:text-primary"
+          >
+            Availability
+          </a>
+          <a
             href="#contact"
             className="text-sm text-muted-foreground transition-colors hover:text-primary"
           >

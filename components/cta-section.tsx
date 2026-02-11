@@ -1,4 +1,4 @@
-import { Zap, Send } from "lucide-react";
+import { Zap, Send, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 export function CTASection() {
@@ -19,7 +19,7 @@ export function CTASection() {
               </span>
             </div>
 
-            <h2 className="font-heading text-3xl font-bold text-foreground sm:text-4xl">
+            <h2 className="font-heading text-3xl font-bold text-foreground sm:text-4xl text-balance">
               Ready to Save?
             </h2>
 
@@ -28,7 +28,7 @@ export function CTASection() {
               get you the best deal within minutes.
             </p>
 
-            <div className="mt-8">
+            <div className="mt-8 flex flex-col items-center justify-center gap-4 sm:flex-row">
               <Button
                 size="lg"
                 className="bg-gradient-gold px-8 text-primary-foreground hover:opacity-90"
@@ -41,6 +41,21 @@ export function CTASection() {
                 >
                   <Send className="mr-2 h-4 w-4" />
                   Contact Us on Telegram
+                </a>
+              </Button>
+              <Button
+                size="lg"
+                variant="outline"
+                className="border-primary/30 px-8 text-primary hover:bg-primary/10 bg-transparent"
+                asChild
+              >
+                <a
+                  href="https://t.me/OurWorkProofs"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <ShieldCheck className="mr-2 h-4 w-4" />
+                  Work Proofs
                 </a>
               </Button>
             </div>

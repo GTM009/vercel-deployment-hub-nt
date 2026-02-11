@@ -35,7 +35,7 @@ export function CTASection() {
                 asChild
               >
                 <a
-                  href="https://t.me/"
+                  href="https://t.me/BoltRentalServices"
                   target="_blank"
                   rel="noopener noreferrer"
                 >

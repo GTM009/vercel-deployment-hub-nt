@@ -31,12 +31,6 @@ export function Navbar() {
           >
             Contact
           </a>
-          <Link
-            href="/calculator"
-            className="text-sm text-muted-foreground transition-colors hover:text-primary"
-          >
-            Calculator
-          </Link>
         </div>
       </div>
     </nav>

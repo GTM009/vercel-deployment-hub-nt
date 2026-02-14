@@ -64,8 +64,14 @@ const tabs: { id: Platform; label: string }[] = [
 
 export function AvailabilitySection() {
   const [active, setActive] = useState<Platform>("amazon");
+  const [tappedCountry, setTappedCountry] = useState<string | null>(null);
   const data = platformData[active];
   const Icon = data.icon;
+
+  function handleCountryTap(country: string) {
+    setTappedCountry(country);
+    setTimeout(() => setTappedCountry(null), 500);
+  }
 
   return (
     <section id="availability" className="px-6 py-24">
@@ -85,17 +91,17 @@ export function AvailabilitySection() {
           </p>
         </div>
 
-        {/* Platform tabs */}
+        {/* Platform tabs with animations */}
         <div className="mb-10 flex flex-wrap justify-center gap-3">
           {tabs.map((tab) => (
             <button
               key={tab.id}
               type="button"
               onClick={() => setActive(tab.id)}
-              className={`flex items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold transition-all active:scale-95 ${
+              className={`flex items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold transition-all duration-300 active:scale-95 ${
                 active === tab.id
-                  ? "bg-gradient-gold text-primary-foreground"
-                  : "border border-border bg-card text-muted-foreground hover:border-primary/30 hover:text-foreground"
+                  ? "bg-gradient-gold text-primary-foreground scale-105 shadow-[0_0_24px_hsl(42_92%_56%/0.4)]"
+                  : "border border-border bg-card text-muted-foreground hover:border-primary/30 hover:text-foreground hover:scale-[1.03]"
               }`}
             >
               {tab.label}
@@ -104,9 +110,9 @@ export function AvailabilitySection() {
         </div>
 
         {/* Active platform card */}
-        <div className="mx-auto max-w-3xl rounded-3xl border border-primary/20 bg-card p-8 glow-gold">
-          <div className="mb-6 flex flex-col items-center gap-3 sm:flex-row sm:items-start sm:gap-4">
-            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary/10">
+        <div className="mx-auto max-w-3xl rounded-3xl border border-primary/20 bg-card p-8 glow-gold transition-all duration-300">
+          <div className="mb-6 flex flex-col items-center gap-3 sm:flex-row sm:items-start sm:gap-4 animate-fade-up">
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary/10 transition-all duration-300 hover:bg-primary/20 hover:shadow-[0_0_16px_hsl(42_92%_56%/0.3)]">
               <Icon className="h-6 w-6 text-primary" />
             </div>
             <div className="text-center sm:text-left">
@@ -122,20 +128,27 @@ export function AvailabilitySection() {
             </div>
           </div>
 
-          {/* Country grid */}
+          {/* Country grid with animations */}
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">
-            {data.countries.map((country) => (
-              <div
+            {data.countries.map((country, i) => (
+              <button
+                type="button"
                 key={country}
-                className="flex items-center gap-2 rounded-xl border border-border bg-secondary px-4 py-3 transition-all hover:border-primary/30"
+                onClick={() => handleCountryTap(country)}
+                className={`flex items-center gap-2 rounded-xl border px-4 py-3 text-left transition-all duration-300 cursor-pointer ${
+                  tappedCountry === country
+                    ? "border-primary bg-primary/15 scale-105 shadow-[0_0_20px_hsl(42_92%_56%/0.35)]"
+                    : "border-border bg-secondary hover:border-primary/40 hover:bg-primary/5 hover:scale-[1.04]"
+                }`}
+                style={{ animationDelay: `${i * 0.04}s` }}
               >
-                <span className="text-sm text-primary">
+                <span className={`text-sm transition-transform duration-300 ${tappedCountry === country ? "scale-125" : ""}`}>
                   {getFlag(country)}
                 </span>
                 <span className="text-sm font-medium text-foreground">
                   {country}
                 </span>
-              </div>
+              </button>
             ))}
           </div>
 

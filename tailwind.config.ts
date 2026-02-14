@@ -80,10 +80,36 @@ const config: Config = {
           from: { height: "var(--radix-accordion-content-height)" },
           to: { height: "0" },
         },
+        "bar-fill": {
+          from: { width: "0%" },
+          to: { width: "var(--bar-width)" },
+        },
+        "fade-up": {
+          from: { opacity: "0", transform: "translateY(20px)" },
+          to: { opacity: "1", transform: "translateY(0)" },
+        },
+        "glow-pulse": {
+          "0%, 100%": { boxShadow: "0 0 20px hsl(42 92% 56% / 0.15)" },
+          "50%": { boxShadow: "0 0 40px hsl(42 92% 56% / 0.35)" },
+        },
+        "icon-fill": {
+          "0%": { transform: "scale(1)", color: "hsl(var(--primary))" },
+          "50%": { transform: "scale(1.25)", color: "hsl(var(--accent))" },
+          "100%": { transform: "scale(1)", color: "hsl(var(--primary))" },
+        },
+        "spin-slow": {
+          from: { transform: "rotate(0deg)" },
+          to: { transform: "rotate(360deg)" },
+        },
       },
       animation: {
         "accordion-down": "accordion-down 0.2s ease-out",
         "accordion-up": "accordion-up 0.2s ease-out",
+        "bar-fill": "bar-fill 1s ease-out forwards",
+        "fade-up": "fade-up 0.6s ease-out forwards",
+        "glow-pulse": "glow-pulse 2s ease-in-out infinite",
+        "icon-fill": "icon-fill 0.4s ease-in-out",
+        "spin-slow": "spin-slow 8s linear infinite",
       },
     },
   },

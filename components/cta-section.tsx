@@ -5,7 +5,7 @@ export function CTASection() {
   return (
     <section id="contact" className="px-6 py-24">
       <div className="mx-auto max-w-4xl">
-        <div className="relative overflow-hidden rounded-3xl border border-primary/20 bg-card p-12 text-center glow-gold">
+        <div className="relative overflow-hidden rounded-3xl border border-primary/20 bg-card p-12 text-center glow-gold transition-all duration-300 hover:glow-gold-strong">
           {/* Glow background */}
           <div className="pointer-events-none absolute inset-0">
             <div className="absolute left-1/2 top-0 h-64 w-64 -translate-x-1/2 rounded-full bg-primary/10 blur-[100px]" />
@@ -31,7 +31,7 @@ export function CTASection() {
             <div className="mt-8 flex flex-col items-center justify-center gap-4 sm:flex-row">
               <Button
                 size="lg"
-                className="bg-gradient-gold px-8 text-primary-foreground hover:opacity-90"
+                className="bg-gradient-gold px-8 text-primary-foreground hover:opacity-90 transition-all duration-200 hover:scale-105 hover:shadow-[0_0_30px_hsl(42_92%_56%/0.4)] active:scale-95"
                 asChild
               >
                 <a
@@ -46,7 +46,7 @@ export function CTASection() {
               <Button
                 size="lg"
                 variant="outline"
-                className="border-primary/30 px-8 text-primary hover:bg-primary/10 bg-transparent"
+                className="border-primary/30 px-8 text-primary hover:bg-primary/10 bg-transparent transition-all duration-200 hover:scale-105 hover:shadow-[0_0_20px_hsl(42_92%_56%/0.2)] active:scale-95"
                 asChild
               >
                 <a
